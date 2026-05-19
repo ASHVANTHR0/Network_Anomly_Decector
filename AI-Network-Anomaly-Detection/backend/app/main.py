@@ -4,7 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from .database.database import engine, Base
-from .api.routes import predict
+from .api.routes import predict, auth
+from .models import user  # noqa: F401 — ensures User table is created
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -22,6 +23,7 @@ app.add_middleware(
 
 # Include API routes
 app.include_router(predict.router, prefix="/api/v1", tags=["prediction"])
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 
 # Define the path to the frontend build
 FRONTEND_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")

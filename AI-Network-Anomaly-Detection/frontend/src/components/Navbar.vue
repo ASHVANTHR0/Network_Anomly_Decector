@@ -15,24 +15,52 @@
         </div>
       </div>
     </div>
+
     <div class="flex items-center space-x-4 lg:space-x-6">
       <div class="hidden md:flex items-center space-x-2 px-4 py-2 bg-white/[0.03] border border-white/10 rounded-xl">
         <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div>
         <span class="text-[9px] lg:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Secure Connection</span>
       </div>
+
       <div class="flex items-center space-x-3 lg:space-x-4">
         <button class="relative p-2 lg:p-2.5 hover:bg-white/[0.05] rounded-xl transition-all duration-300 group">
           <BellIcon class="w-4 h-4 lg:w-5 lg:h-5 text-gray-400 group-hover:text-purple-500 transition-colors" />
           <span class="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full animate-pulse shadow-[0_0_8px_#ec4899]"></span>
         </button>
-        <button class="p-2 lg:p-2.5 hover:bg-white/[0.05] rounded-xl transition-all duration-300 group">
+
+        <!-- User info + logout -->
+        <div v-if="authStore.isAuthenticated" class="flex items-center space-x-2">
+          <div class="hidden sm:flex items-center space-x-2 px-3 py-1.5 bg-white/[0.04] border border-white/10 rounded-xl">
+            <UserIcon class="w-3.5 h-3.5 text-purple-400" />
+            <span class="text-[10px] font-bold text-gray-300 uppercase tracking-wider">{{ authStore.username }}</span>
+          </div>
+          <button
+            @click="logout"
+            title="Logout"
+            class="p-2 lg:p-2.5 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 rounded-xl transition-all duration-300 group"
+          >
+            <LogOutIcon class="w-4 h-4 lg:w-5 lg:h-5 text-gray-400 group-hover:text-red-400 transition-colors" />
+          </button>
+        </div>
+
+        <router-link v-else to="/login" class="p-2 lg:p-2.5 hover:bg-white/[0.05] rounded-xl transition-all duration-300 group">
           <UserIcon class="w-4 h-4 lg:w-5 lg:h-5 text-gray-400 group-hover:text-purple-500 transition-colors" />
-        </button>
+        </router-link>
       </div>
     </div>
   </nav>
 </template>
 
 <script setup>
-import { ShieldIcon, UserIcon, BellIcon } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { ShieldIcon, UserIcon, BellIcon, LogOutIcon } from 'lucide-vue-next'
+import { useAuthStore } from '../store/authStore'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+function logout() {
+  authStore.logout()
+  router.push('/login')
+}
 </script>
