@@ -59,7 +59,7 @@
         
         <!-- Footer Info -->
         <footer class="p-10 border-t border-white/10 flex justify-between items-center opacity-30 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">© 2024 NetworkGuard AI Systems</p>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">© {{ currentYear }} NetworkGuard AI Systems</p>
           <div class="flex space-x-4">
              <div v-for="i in 3" :key="i" class="w-2 h-2 border border-gray-400"></div>
           </div>
@@ -72,4 +72,5 @@
 <script setup>
 import Navbar from './components/Navbar.vue'
 import { LayoutDashboardIcon, ActivityIcon } from 'lucide-vue-next'
+const currentYear = new Date().getFullYear()
 </script>
