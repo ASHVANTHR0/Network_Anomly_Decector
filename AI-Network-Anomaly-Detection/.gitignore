@@ -38,3 +38,6 @@ dist-ssr/
 
 # Docker
 .dockerignore
+
+# Credentials
+app.config.ini

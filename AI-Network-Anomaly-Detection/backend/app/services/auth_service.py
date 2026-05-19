@@ -1,15 +1,30 @@
+import configparser
+import os
 from datetime import datetime, timedelta
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from sqlalchemy.orm import Session
-from ..models.user import User
 
 SECRET_KEY = "networkguard-secret-key-change-in-production"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
+CONFIG_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "app.config.ini")
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def _read_config() -> configparser.ConfigParser:
+    config = configparser.ConfigParser()
+    config.read(CONFIG_PATH)
+    if "credentials" not in config:
+        config["credentials"] = {"username": "", "hashed_password": ""}
+    return config
+
+
+def _write_config(config: configparser.ConfigParser):
+    with open(CONFIG_PATH, "w") as f:
+        config.write(f)
 
 
 def hash_password(password: str) -> str:
@@ -27,23 +42,30 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def get_user_by_username(db: Session, username: str) -> Optional[User]:
-    return db.query(User).filter(User.username == username).first()
+def get_saved_username() -> str:
+    return _read_config().get("credentials", "username", fallback="")
 
 
-def create_user(db: Session, username: str, password: str) -> User:
-    user = User(username=username, hashed_password=hash_password(password))
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+def user_exists() -> bool:
+    return bool(get_saved_username())
 
 
-def authenticate_user(db: Session, username: str, password: str) -> Optional[User]:
-    user = get_user_by_username(db, username)
-    if not user or not verify_password(password, user.hashed_password):
+def create_user(username: str, password: str):
+    config = _read_config()
+    config["credentials"]["username"] = username
+    config["credentials"]["hashed_password"] = hash_password(password)
+    _write_config(config)
+
+
+def authenticate_user(username: str, password: str) -> Optional[str]:
+    config = _read_config()
+    saved_username = config.get("credentials", "username", fallback="")
+    saved_hash = config.get("credentials", "hashed_password", fallback="")
+    if username != saved_username or not saved_hash:
         return None
-    return user
+    if not verify_password(password, saved_hash):
+        return None
+    return username
 
 
 def decode_token(token: str) -> Optional[str]:
