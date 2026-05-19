@@ -1,0 +1,52 @@
+[
+  {
+    "duration": 0.002,
+    "src_bytes": 215,
+    "dst_bytes": 320,
+    "count": 1,
+    "srv_count": 1,
+    "same_srv_rate": 1.0,
+    "diff_srv_rate": 0.0,
+    "description": "Normal HTTP Traffic"
+  },
+  {
+    "duration": 0.001,
+    "src_bytes": 45,
+    "dst_bytes": 45,
+    "count": 2,
+    "srv_count": 2,
+    "same_srv_rate": 1.0,
+    "diff_srv_rate": 0.0,
+    "description": "Normal DNS Query"
+  },
+  {
+    "duration": 1.5,
+    "src_bytes": 5000,
+    "dst_bytes": 0,
+    "count": 150,
+    "srv_count": 2,
+    "same_srv_rate": 0.15,
+    "diff_srv_rate": 0.85,
+    "description": "Potential DoS Attack (High bytes, high count, low same_srv_rate)"
+  },
+  {
+    "duration": 0.05,
+    "src_bytes": 1024,
+    "dst_bytes": 0,
+    "count": 80,
+    "srv_count": 80,
+    "same_srv_rate": 1.0,
+    "diff_srv_rate": 0.0,
+    "description": "Normal Bulk Transfer"
+  },
+  {
+    "duration": 2.1,
+    "src_bytes": 10,
+    "dst_bytes": 0,
+    "count": 200,
+    "srv_count": 1,
+    "same_srv_rate": 0.05,
+    "diff_srv_rate": 0.95,
+    "description": "Port Scanning Activity (Long duration, many counts, low srv_count)"
+  }
+]
