@@ -163,6 +163,9 @@
       </div>
     </div>
     </div>
+
+    <!-- Sentinel AI Chat -->
+    <ChatPanel />
   </div>
 </template>
 
@@ -170,6 +173,7 @@
 import { onMounted, onUnmounted, computed, ref } from 'vue'
 import { useAnomalyStore } from '../store/anomalyStore'
 import TrafficChart from '../components/TrafficChart.vue'
+import ChatPanel from '../components/ChatPanel.vue'
 
 const store = useAnomalyStore()
 const currentTime = ref(new Date().toLocaleTimeString([], { hour12: false }))

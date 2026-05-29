@@ -9,7 +9,7 @@ SECRET_KEY = "networkguard-secret-key-change-in-production"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
-CONFIG_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "app.config.ini")
+CONFIG_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "app.config.ini"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -63,6 +63,14 @@ def authenticate_user(username: str, password: str) -> Optional[str]:
     saved_hash = config.get("credentials", "hashed_password", fallback="")
     if username != saved_username or not saved_hash:
         return None
+    # If the stored value is plain text (not a bcrypt hash), compare directly
+    # then re-hash and save it for future logins
+    if not saved_hash.startswith("$2"):
+        if password != saved_hash:
+            return None
+        config["credentials"]["hashed_password"] = hash_password(password)
+        _write_config(config)
+        return username
     if not verify_password(password, saved_hash):
         return None
     return username

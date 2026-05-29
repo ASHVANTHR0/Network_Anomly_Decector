@@ -2,9 +2,9 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from .database.database import engine, Base
-from .api.routes import predict, auth
+from .api.routes import predict, auth, chat
 from .models import user  # noqa: F401 — ensures User table is created
 
 # Create database tables
@@ -24,6 +24,7 @@ app.add_middleware(
 # Include API routes
 app.include_router(predict.router, prefix="/api/v1", tags=["prediction"])
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
+app.include_router(chat.router, prefix="/api/v1", tags=["chat"])
 
 # Define the path to the frontend build
 FRONTEND_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
@@ -37,7 +38,7 @@ if os.path.exists(FRONTEND_PATH):
         # If the path looks like an API call, it should have been caught by the router above.
         # Otherwise, serve index.html for SPA routing.
         if full_path.startswith("api/"):
-            return {"detail": "Not Found"}
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
         
         file_path = os.path.join(FRONTEND_PATH, full_path)
         if os.path.isfile(file_path):

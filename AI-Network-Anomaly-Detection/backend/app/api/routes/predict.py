@@ -18,7 +18,7 @@ def predict_traffic(data: TrafficData, db: Session = Depends(get_db)):
     
     # Save to database
     log = AnomalyLog(
-        **data.dict(),
+        **data.model_dump(),
         is_anomaly=is_anomaly,
         score=score,
         timestamp=datetime.datetime.utcnow()

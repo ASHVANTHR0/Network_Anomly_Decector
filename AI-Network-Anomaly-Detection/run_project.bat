@@ -1,69 +1,34 @@
 @echo off
-TITLE NetworkGuard AI - Launcher
-SETLOCAL EnableDelayedExpansion
+title AI Network Anomaly Detection - Launcher
 
-echo.
-echo  ##########################################################
-echo  #                                                        #
-echo  #          NetworkGuard AI - Anomaly Detection           #
-echo  #                                                        #
-echo  ##########################################################
+echo ============================================
+echo  AI Network Anomaly Detection System
+echo ============================================
 echo.
 
-:: Check for Python
-python --version >nul 2>&1
-if %errorlevel% neq 0 (
-    py --version >nul 2>&1
-    if !errorlevel! neq 0 (
-        echo [ERROR] Python not found. Please install Python.
-        pause
-        exit /b
-    ) else (
-        set PY_CMD=py
-    )
-) else (
-    set PY_CMD=python
-)
+:: Get the directory of this batch file
+set "PROJECT_DIR=%~dp0"
+set "BACKEND_DIR=%PROJECT_DIR%backend"
+set "FRONTEND_DIR=%PROJECT_DIR%frontend"
 
-:: Check for Node.js
-node --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ERROR] Node.js not found. Please install Node.js.
-    pause
-    exit /b
-)
+:: Start backend in a new window
+echo [1/2] Starting Backend (FastAPI)...
+start "Backend - FastAPI" cmd /k "cd /d "%BACKEND_DIR%" && py -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
 
-echo [1/3] Checking Backend Dependencies...
-cd backend
-%PY_CMD% -m pip install -r requirements.txt >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [WARNING] Failed to install some backend dependencies. Continuing...
-)
-cd ..
+:: Small delay to let backend start first
+timeout /t 2 /nobreak >nul
 
-echo [2/3] Checking Frontend Dependencies...
-cd frontend
-if not exist node_modules (
-    echo [INFO] node_modules not found, running npm install...
-    call npm install
-)
-cd ..
-
-echo [3/3] Starting System (FastAPI + Frontend)...
-
-:: Start Backend on port 8000
-start "NetworkGuard AI - Backend" cmd /k "cd backend && %PY_CMD% -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
-
-:: Start Frontend on port 3000
-start "NetworkGuard AI - Frontend" cmd /k "cd frontend && npm run dev"
+:: Start frontend in a new window
+echo [2/2] Starting Frontend (Vite)...
+start "Frontend - Vite" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev"
 
 echo.
-echo ----------------------------------------------------------
-echo  Backend URL:   http://localhost:8000
-echo  Frontend URL:  http://localhost:3000
-echo  API Docs:      http://localhost:8000/docs
-echo ----------------------------------------------------------
+echo ============================================
+echo  Services starting in separate windows:
+echo    Backend  : http://localhost:8000
+echo    Frontend : http://localhost:3000
+echo    API Docs : http://localhost:8000/docs
+echo ============================================
 echo.
-echo System is launching in separate windows!
-echo Press any key to close this launcher.
-pause >nul
+echo Close the opened terminal windows to stop the services.
+pause
